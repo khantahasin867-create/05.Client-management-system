@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClientPulse — Client Management System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-briefcase"></i>
+          <span>ClientPulse</span>
+        </div>
+        <button class="close-sidebar" id="closeSidebar" aria-label="Close Sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="dashboard">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-section="clients">
+          <i class="fa-solid fa-address-book"></i>
+          <span>Clients</span>
+        </button>
+        <button class="nav-item" data-section="projects">
+          <i class="fa-solid fa-folder-kanban"></i>
+          <span>Projects</span>
+        </button>
+        <button class="nav-item" data-section="invoices">
+          <i class="fa-solid fa-file-invoice"></i>
+          <span>Invoices</span>
+        </button>
+        <button class="nav-item" data-section="interactions">
+          <i class="fa-solid fa-comments"></i>
+          <span>Interactions</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline-danger btn-sm w-100" id="resetDataBtn">
+          <i class="fa-solid fa-rotate-left"></i> Reset Sample Data
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Open Menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="date-badge" id="currentDate"></span>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- Dashboard Section -->
+        <section id="section-dashboard" class="section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon indigo"><i class="fa-solid fa-building"></i></div>
+              <div class="stat-info">
+                <p>Total Clients</p>
+                <h2 id="statTotalClients">0</h2>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon blue"><i class="fa-solid fa-diagram-project"></i></div>
+              <div class="stat-info">
+                <p>Active Projects</p>
+                <h2 id="statActiveProjects">0</h2>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+              <div class="stat-info">
+                <p>Paid Revenue</p>
+                <h2 id="statPaidRevenue">৳0</h2>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div>
+              <div class="stat-info">
+                <p>Pending Dues</p>
+                <h2 id="statPendingDues">৳0</h2>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Client Projects</h3>
+              <button class="btn btn-primary btn-sm" id="quickAddProjectBtn">
+                <i class="fa-solid fa-plus"></i> New Project
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentProjectsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clients Section -->
+        <section id="section-clients" class="section">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="clientSearch" placeholder="Search client, company, or email..." />
+              </div>
+              <button class="btn btn-primary" id="openAddClientModal">
+                <i class="fa-solid fa-user-plus"></i> Add Client
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Client Name</th>
+                    <th>Company</th>
+                    <th>Email / Phone</th>
+                    <th>Tier</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="section-projects" class="section">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <div class="filter-group">
+                <button class="btn btn-sm btn-filter active" data-proj-filter="all">All</button>
+                <button class="btn btn-sm btn-filter" data-proj-filter="In Progress">In Progress</button>
+                <button class="btn btn-sm btn-filter" data-proj-filter="Completed">Completed</button>
+                <button class="btn btn-sm btn-filter" data-proj-filter="On Hold">On Hold</button>
+              </div>
+              <button class="btn btn-primary" id="openAddProjectModal">
+                <i class="fa-solid fa-plus"></i> Add Project
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Client</th>
+                    <th>Budget</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Invoices Section -->
+        <section id="section-invoices" class="section">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <h3>Client Invoices</h3>
+              <button class="btn btn-primary" id="openAddInvoiceModal">
+                <i class="fa-solid fa-plus"></i> Create Invoice
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Client</th>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="invoicesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactions Section -->
+        <section id="section-interactions" class="section">
+          <div class="card">
+            <div class="card-header flex-wrap">
+              <h3>Calls, Meetings & Notes</h3>
+              <button class="btn btn-primary" id="openAddInteractionModal">
+                <i class="fa-solid fa-plus"></i> Log Interaction
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Channel</th>
+                    <th>Summary</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="interactionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Client Modal -->
+  <div class="modal-overlay" id="clientModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="clientModalTitle">Add Client</h3>
+        <button class="modal-close" data-close="clientModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="clientForm">
+        <input type="hidden" id="clientEditId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientName">Contact Name</label>
+            <input type="text" id="clientName" required placeholder="e.g., Nadia Chowdhury" />
+          </div>
+          <div class="form-group">
+            <label for="clientCompany">Company</label>
+            <input type="text" id="clientCompany" required placeholder="e.g., Dhaka Retail Ltd." />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientEmail">Email</label>
+            <input type="email" id="clientEmail" required placeholder="e.g., nadia@company.com" />
+          </div>
+          <div class="form-group">
+            <label for="clientPhone">Phone</label>
+            <input type="text" id="clientPhone" required placeholder="e.g., 01711-889900" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="clientTier">Client Tier</label>
+            <select id="clientTier" required>
+              <option value="Enterprise">Enterprise</option>
+              <option value="Growth">Growth</option>
+              <option value="Starter">Starter</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="clientStatus">Status</label>
+            <select id="clientStatus" required>
+              <option value="Active">Active</option>
+              <option value="Lead">Lead</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="clientModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Project Modal -->
+  <div class="modal-overlay" id="projectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Client Project</h3>
+        <button class="modal-close" data-close="projectModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="projectForm">
+        <div class="form-group">
+          <label for="projectTitle">Project Title</label>
+          <input type="text" id="projectTitle" required placeholder="e.g., E-Commerce Redesign" />
+        </div>
+        <div class="form-group">
+          <label for="projectClientSelect">Client</label>
+          <select id="projectClientSelect" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="projectBudget">Budget (৳)</label>
+            <input type="number" id="projectBudget" min="1000" required value="85000" />
+          </div>
+          <div class="form-group">
+            <label for="projectDeadline">Deadline</label>
+            <input type="date" id="projectDeadline" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="projectStatus">Status</label>
+          <select id="projectStatus" required>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="projectModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Invoice Modal -->
+  <div class="modal-overlay" id="invoiceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Create Client Invoice</h3>
+        <button class="modal-close" data-close="invoiceModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="invoiceForm">
+        <div class="form-group">
+          <label for="invoiceClientSelect">Client</label>
+          <select id="invoiceClientSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label for="invoiceTitle">Invoice Title</label>
+          <input type="text" id="invoiceTitle" required placeholder="e.g., Milestone 1 Payment" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invoiceAmount">Amount (৳)</label>
+            <input type="number" id="invoiceAmount" min="500" required value="35000" />
+          </div>
+          <div class="form-group">
+            <label for="invoiceStatus">Status</label>
+            <select id="invoiceStatus" required>
+              <option value="Pending">Pending</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="invoiceModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interaction Modal -->
+  <div class="modal-overlay" id="interactionModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Log Client Interaction</h3>
+        <button class="modal-close" data-close="interactionModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="interactionForm">
+        <div class="form-group">
+          <label for="interactionClientSelect">Client</label>
+          <select id="interactionClientSelect" required></select>
+        </div>
+        <div class="form-group">
+          <label for="interactionChannel">Channel</label>
+          <select id="interactionChannel" required>
+            <option value="Meeting">Meeting</option>
+            <option value="Phone Call">Phone Call</option>
+            <option value="Email">Email</option>
+            <option value="Note">Note</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="interactionSummary">Summary</label>
+          <input type="text" id="interactionSummary" required placeholder="e.g., Reviewed Q1 deliverables and timeline" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="interactionModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
